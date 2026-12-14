@@ -61,25 +61,10 @@ struct ContentView: View {
                 
             }.padding(.bottom,32)
             
-            if(locationManager.userAuthorizedGeo)
-            {
-                MapView(helpDetailsViewModel: helpDetailsViewModel, showMenu: $showMenu, locationManager: locationManager)
-                    .edgesIgnoringSafeArea(.bottom)
-                    .frame(maxHeight:.infinity)
-                    .zIndex(-1)
-            }else{
-                VStack(alignment: .center, spacing: 20){
-                    Text("AyudaPY necesita acceso a tu ubicación")
-                        .multilineTextAlignment(.center)
-                        .font(.system(size: 16))
-                        .foregroundColor(Color("normal"))
-                    Text("Puedes modificar los permisos en Ajustes > Privacidad > Localización")
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(Color("light"))
-                        .font(.system(size: 14))
-                }
-                .padding()
-            }
+            MapView(helpDetailsViewModel: helpDetailsViewModel, showMenu: $showMenu, locationManager: locationManager)
+                .edgesIgnoringSafeArea(.bottom)
+                .frame(maxHeight:.infinity)
+                .zIndex(-1)
             
             AyudaDetalleView(helpDetailsViewModel:helpDetailsViewModel, showDetailsFull:$showDetailsFull)
                 .offset(x: 0, y: helpDetailsViewModel.showDetails ? (UIScreen.main.bounds.size.height*0.52) : 1000)

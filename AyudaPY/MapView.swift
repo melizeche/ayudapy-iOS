@@ -23,6 +23,8 @@ struct MapView: View {
 }
 
 struct GoogleMapView: UIViewRepresentable{
+    private static let defaultCoordinate = CLLocationCoordinate2D(latitude: -25.2637, longitude: -57.5759)
+
     @FetchRequest(fetchRequest: HelpItem.getAllHelpItems()) var helpItemsDataBase:FetchedResults<HelpItem>
     @ObservedObject var helpDetailsViewModel:HelpDetailsViewModel
     @State var followUser:Bool = true
@@ -32,11 +34,15 @@ struct GoogleMapView: UIViewRepresentable{
     @ObservedObject var locationManager:LocationManager
     
     func makeUIView(context: Context) -> GMSMapView {
-        let camera = GMSCameraPosition.camera(withLatitude: 0, longitude: 0, zoom: 15.5)
+        // Start in Asunción until an authorized user location is available.
+        let coordinate = locationManager.userAuthorizedGeo
+            ? locationManager.userLocation?.coordinate ?? Self.defaultCoordinate
+            : Self.defaultCoordinate
+        let camera = GMSCameraPosition.camera(withLatitude: coordinate.latitude, longitude: coordinate.longitude, zoom: 12)
         let mapView = GMSMapView.map(withFrame: CGRect.zero, camera: camera)
-        mapView.setMinZoom(15, maxZoom: 22)
-        mapView.isMyLocationEnabled = true
-        mapView.settings.myLocationButton = true
+        mapView.setMinZoom(11, maxZoom: 22)
+        mapView.isMyLocationEnabled = locationManager.userAuthorizedGeo
+        mapView.settings.myLocationButton = locationManager.userAuthorizedGeo && !showMenu
         mapView.settings.scrollGestures = true
         mapView.settings.zoomGestures = true
         mapView.settings.rotateGestures = true
@@ -44,15 +50,19 @@ struct GoogleMapView: UIViewRepresentable{
         mapView.isIndoorEnabled = false
         mapView.settings.compassButton = false
         mapView.delegate = context.coordinator
-        if let myLocation = locationManager.userLocation
-        {
-            mapView.animate(toLocation: myLocation.coordinate)
-        }
         return mapView
     }
 
     func updateUIView(_ mapView: GMSMapView, context: Self.Context) {
-        mapView.settings.myLocationButton = !showMenu
+        let isAuthorized = locationManager.userAuthorizedGeo
+        let permissionWasRevoked = mapView.isMyLocationEnabled && !isAuthorized
+        mapView.isMyLocationEnabled = isAuthorized
+        mapView.settings.myLocationButton = isAuthorized && !showMenu
+
+        // Recenter only on permission loss so browsing without permission stays usable.
+        if permissionWasRevoked {
+            mapView.animate(toLocation: Self.defaultCoordinate)
+        }
         
         if locationManager.userAuthorizedGeo
         {
