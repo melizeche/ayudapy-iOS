@@ -11,22 +11,40 @@ This is the mobile version of AyudaPY.org, an awesome platform to "help people h
 - Author: Marcelo Elizeche Landó https://github.com/melizeche
 - Download this APP on the APP STORE: https://apps.apple.com/us/app/ayudapy/id1508566089?ls=1
 
-## Requirements
+## Running locally
 
-- iOS 13.0+
-- Xcode 11+ (Probably Xcode 11.4+ to avoid errors)
-- MacOS Catalina 10.15
+1. Install Xcode with the iOS SDK and CocoaPods (`brew install cocoapods`).
+2. From this repository's root, run `pod install`.
+3. Open `AyudaPY.xcworkspace` (not `AyudaPY.xcodeproj`).
+4. Select the **AyudaPY** scheme and an iPhone simulator, then press **Command-R**.
+   If none is available, install an iOS simulator runtime from **Xcode > Settings > Components**
+   and create an iPhone simulator in **Window > Devices and Simulators**.
+   “Any iOS Simulator Device” is a build destination only; it cannot launch the app.
+5. Allow location access. In Simulator, use **Features > Location > Custom Location**
+   to test in Paraguay (for example, latitude `-25.2637`, longitude `-57.5759`).
 
-## Dependencies
+The minimum deployment target is iOS 15.0. Dependencies are pinned in `Podfile` and
+`Podfile.lock`; use `pod install` to reproduce the resolved versions.
 
-Third party framewoks and libraries are managed using Cocoapods.
+### Running on an iPhone
 
-### Pods used 
-	- pod 'GoogleMaps'
-	- pod 'GooglePlaces'
-	- pod 'Firebase/Analytics'
+Add your Apple account in Xcode settings, then select your development team under
+**AyudaPY > Signing & Capabilities**. Change the bundle identifier to one available
+to your team if needed, select your connected iPhone, and press **Command-R**.
+The repository's original signing team is not required for simulator builds.
 
-Firebase/Analytics is not necesary to run the project. Just comment lines 12 & 19 in AppDelegate.swift (import Firebase & FirebaseApp.configure()) to run the project. GoogleService-Info.plist is not included in the repo.
+### Service configuration
+
+- **Google Maps:** `AyudaPY/System/AppDelegate.swift` initializes the Maps SDK with
+  the existing project API key. To use your own Google Cloud project, replace it
+  with a key for the Maps SDK for iOS, enable billing and the SDK, and match its
+  iOS bundle identifier restriction to your app. Map tiles require a valid key.
+- **Firebase Analytics (optional):** local builds skip Firebase initialization when
+  `GoogleService-Info.plist` is absent. To enable Analytics, download your Firebase
+  app's configuration to `AyudaPY/GoogleService-Info.plist` and include it in the
+  AyudaPY target's **Build Phases > Copy Bundle Resources**. The file is gitignored.
+- **Backend:** live help requests and reverse geocoding use `ayudapy.org` and
+  `geo.cabu.dev`. Their availability is separate from compiling and launching the app.
 
 ## Contributing
 
