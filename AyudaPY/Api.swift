@@ -35,9 +35,22 @@ class Api {
     
     func getHelpRequestGeo(withBoundaryBox boundaryBox:String,
                         completion: @escaping(HelpRequestGeoModel) -> ()){
-        let url = URL(string: "https://ayudapy.org/api/v1/helprequestsgeo/?in_bbox=\(boundaryBox)")
-        print(url?.absoluteString ?? "")
-        URLSession.shared.dataTask(with: url!){ (data, _, _) in
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        guard let cutoff = calendar.date(byAdding: .month, value: -6, to: Date()),
+              var components = URLComponents(string: "https://ayudapy.org/api/v1/helprequestsgeo/") else {
+            return
+        }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        components.queryItems = [
+            URLQueryItem(name: "in_bbox", value: boundaryBox),
+            URLQueryItem(name: "added__gte", value: formatter.string(from: cutoff))
+        ]
+        guard let url = components.url else { return }
+        print(url.absoluteString)
+        URLSession.shared.dataTask(with: url){ (data, _, _) in
             
             guard let dataResponse = data else { return }
             let result = try! JSONDecoder().decode(HelpRequestGeoModel.self, from: dataResponse)
