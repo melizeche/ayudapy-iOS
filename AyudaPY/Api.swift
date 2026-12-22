@@ -64,6 +64,19 @@ class Api {
         
     }
     
+    func getDonationCentersGeo(withBoundaryBox boundaryBox: String) async throws -> [DonationCenter] {
+        guard var components = URLComponents(string: "https://ayudapy.org/api/v1/donationcentersgeo/") else {
+            throw URLError(.badURL)
+        }
+        components.queryItems = [URLQueryItem(name: "in_bbox", value: boundaryBox)]
+        guard let url = components.url else { throw URLError(.badURL) }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(DonationCenterGeoModel.self, from: data).features
+    }
+
     func getHelpRequest(with id:UInt,
                         completion: @escaping(HelpRequestModel) ->())
     {

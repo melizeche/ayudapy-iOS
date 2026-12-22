@@ -11,13 +11,17 @@ import CoreLocation
 import GoogleMaps
 
 struct MapView: View {
+    @State private var selectedDonationCenter: DonationCenter?
     
     @ObservedObject var helpDetailsViewModel:HelpDetailsViewModel
     @Binding var showMenu:Bool
     @ObservedObject var locationManager:LocationManager
     
     var body: some View{
-        GoogleMapView(helpDetailsViewModel:helpDetailsViewModel, showMenu: $showMenu, locationManager: locationManager)
+        GoogleMapView(helpDetailsViewModel:helpDetailsViewModel, showMenu: $showMenu, locationManager: locationManager, selectedDonationCenter: $selectedDonationCenter)
+            .sheet(item: $selectedDonationCenter) { center in
+                DonationCenterDetailView(center: center)
+            }
     }
     
 }
@@ -33,6 +37,8 @@ struct GoogleMapView: UIViewRepresentable{
     @Binding var showMenu:Bool
     @ObservedObject var locationManager:LocationManager
     
+    @Binding var selectedDonationCenter: DonationCenter?
+
     func makeUIView(context: Context) -> GMSMapView {
         // Start in Asunción until an authorized user location is available.
         let coordinate = locationManager.userAuthorizedGeo
@@ -54,6 +60,7 @@ struct GoogleMapView: UIViewRepresentable{
     }
 
     func updateUIView(_ mapView: GMSMapView, context: Self.Context) {
+        context.coordinator.parent = self
         let isAuthorized = locationManager.userAuthorizedGeo
         let permissionWasRevoked = mapView.isMyLocationEnabled && !isAuthorized
         mapView.isMyLocationEnabled = isAuthorized
@@ -86,11 +93,41 @@ class GMapsCoordinator: NSObject, GMSMapViewDelegate {
     var parent: GoogleMapView
     var isMakingCall: Bool = false
     var selectedMarkerID: UInt = 0
+    private var helpMarkers: [GMSMarker] = []
+    private var donationMarkers: [GMSMarker] = []
+    private var donationTask: Task<Void, Never>?
+
+    // The gift silhouette and purple background distinguish centers from help pins.
+    private lazy var donationIcon: UIImage = {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { _ in
+            UIColor.systemPurple.setFill()
+            UIBezierPath(ovalIn: CGRect(x: 1, y: 1, width: 38, height: 38)).fill()
+            UIColor.white.setStroke()
+            let border = UIBezierPath(ovalIn: CGRect(x: 1, y: 1, width: 38, height: 38))
+            border.lineWidth = 2
+            border.stroke()
+            let symbol = UIImage(systemName: "gift.fill")?
+                .withTintColor(.white, renderingMode: .alwaysOriginal)
+            symbol?.draw(in: CGRect(x: 9, y: 9, width: 22, height: 22))
+        }
+    }()
+
+    deinit {
+        donationTask?.cancel()
+    }
     init(_ parent: GoogleMapView) {
         self.parent = parent
     }
     
     func mapView(_ mapView: GMSMapView, didTap marker: GMSMarker) -> Bool {
+        if let center = marker.userData as? DonationCenter {
+            parent.followUser = false
+            parent.showMenu = false
+            parent.helpDetailsViewModel.clear()
+            selectedMarkerID = 0
+            parent.selectedDonationCenter = center
+            return true
+        }
         guard let helpItem = marker.userData as? HelpRequestGeoModel.Features else { return false }
         guard let helpID = helpItem.properties?.pk else { return false }
         self.parent.followUser = false
@@ -126,7 +163,40 @@ class GMapsCoordinator: NSObject, GMSMapViewDelegate {
     }
     
     func mapView(_ mapView: GMSMapView, idleAt position: GMSCameraPosition) {
-        
+        loadDonationCenters(on: mapView)
+    }
+
+    private func loadDonationCenters(on mapView: GMSMapView) {
+        let region = mapView.projection.visibleRegion()
+        let bounds = GMSCoordinateBounds(region: region)
+        let boundaryBox = "\(bounds.southWest.longitude),\(bounds.southWest.latitude),\(bounds.northEast.longitude),\(bounds.northEast.latitude)"
+
+        // A newer viewport supersedes the previous request.
+        donationTask?.cancel()
+        donationTask = Task { @MainActor [weak self, weak mapView] in
+            do {
+                let centers = try await Api().getDonationCentersGeo(withBoundaryBox: boundaryBox)
+                try Task.checkCancellation()
+                guard let self = self, let mapView = mapView else { return }
+                self.donationMarkers.forEach { $0.map = nil }
+                self.donationMarkers = centers.compactMap { center in
+                    guard center.properties.active != false, let coordinate = center.coordinate else { return nil }
+                    let marker = GMSMarker(position: coordinate)
+                    marker.icon = self.donationIcon
+                    marker.groundAnchor = CGPoint(x: 0.5, y: 0.5)
+                    marker.title = center.properties.name
+                    marker.snippet = String(localized: "Centro de donaciones")
+                    marker.userData = center
+                    marker.zIndex = 1
+                    marker.map = mapView
+                    return marker
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                // Keep existing centers visible on a transient network failure.
+                print("Could not load donation centers: \(error)")
+            }
+        }
     }
     
     func mapViewDidFinishTileRendering(_ mapView: GMSMapView) {
@@ -162,7 +232,8 @@ class GMapsCoordinator: NSObject, GMSMapViewDelegate {
         
         Api().getHelpRequestGeo(withBoundaryBox:  "\(northEast.longitude),\(northEast.latitude),\(southWest.longitude),\(southWest.latitude)"){ (result) in
             self.isMakingCall = false
-            mapView.clear()
+            self.helpMarkers.forEach { $0.map = nil }
+            self.helpMarkers.removeAll()
             
             result.features!.forEach{ item in
                 
@@ -176,6 +247,7 @@ class GMapsCoordinator: NSObject, GMSMapViewDelegate {
                 marker.title = "¡Hola! Soy \(item.name())"
                 marker.userData = item
                 marker.map = mapView
+                self.helpMarkers.append(marker)
                 if(self.selectedMarkerID == item.properties?.pk)
                 {
                     marker.map?.selectedMarker = marker

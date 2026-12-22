@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0931605630CFD56700671F17 /* DonationCenterGeoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0931605530CFD56700671F17 /* DonationCenterGeoModel.swift */; };
+		0931605830CFD56700671F17 /* DonationCenterDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0931605730CFD56700671F17 /* DonationCenterDetailView.swift */; };
 		263469E4A57DBC1FFA46A6D0 /* Pods_AyudaPY.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7AB71AAA38E53D1CCF7A1733 /* Pods_AyudaPY.framework */; };
 		570F3E27243F7E920058AFDE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F3E26243F7E920058AFDE /* AppDelegate.swift */; };
 		570F3E29243F7E920058AFDE /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F3E28243F7E920058AFDE /* SceneDelegate.swift */; };
@@ -43,6 +45,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0931605530CFD56700671F17 /* DonationCenterGeoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DonationCenterGeoModel.swift; sourceTree = "<group>"; };
+		0931605730CFD56700671F17 /* DonationCenterDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DonationCenterDetailView.swift; sourceTree = "<group>"; };
 		570F3E23243F7E920058AFDE /* AyudaPY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AyudaPY.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		570F3E26243F7E920058AFDE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		570F3E28243F7E920058AFDE /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -154,6 +158,7 @@
 				57DFEB7724462A9200BE44C9 /* CoreDataAyuda.xcdatamodeld */,
 				57DFEB7A24462BE600BE44C9 /* HelpItem.swift */,
 				57DFEB9F244672BB00BE44C9 /* PendienteDetalleView.swift */,
+				0931605730CFD56700671F17 /* DonationCenterDetailView.swift */,
 			);
 			path = AyudaPY;
 			sourceTree = "<group>";
@@ -216,6 +221,7 @@
 				57F848D32442546500A1230D /* HelpRequestModel.swift */,
 				57DFEB6B2445466200BE44C9 /* HelpRequestGeoModel.swift */,
 				57DFEBA12446851B00BE44C9 /* GeoInversaModel.swift */,
+				0931605530CFD56700671F17 /* DonationCenterGeoModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -332,9 +338,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -349,9 +359,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -365,6 +379,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0931605830CFD56700671F17 /* DonationCenterDetailView.swift in Sources */,
 				57F848D42442546500A1230D /* HelpRequestModel.swift in Sources */,
 				57DFEB70244596AA00BE44C9 /* LocationManager.swift in Sources */,
 				57DFEB6E244595EC00BE44C9 /* MapView.swift in Sources */,
@@ -382,6 +397,7 @@
 				570F3E2B243F7E920058AFDE /* ContentView.swift in Sources */,
 				57F848E024439CEE00A1230D /* AyudenmeFormView.swift in Sources */,
 				57F848D8244388D600A1230D /* MenuView.swift in Sources */,
+				0931605630CFD56700671F17 /* DonationCenterGeoModel.swift in Sources */,
 				57F848DE2443931E00A1230D /* AyudenmeView.swift in Sources */,
 				570F3E3D2440D3410058AFDE /* AyudaDetalleView.swift in Sources */,
 				57DFEBA72446C4BF00BE44C9 /* HelpInfoViewModel.swift in Sources */,
