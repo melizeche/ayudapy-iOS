@@ -9,7 +9,6 @@
 import SwiftUI
 
 
-import GooglePlaces
 import CoreLocation
 import Foundation
 
@@ -65,7 +64,20 @@ struct ContentView: View {
                 .edgesIgnoringSafeArea(.bottom)
                 .frame(maxHeight:.infinity)
                 .zIndex(-1)
-            
+
+            if let copyrightURL = URL(string: "https://www.openstreetmap.org/copyright") {
+                Link("© OpenStreetMap contributors", destination: copyrightURL)
+                    .font(.caption2)
+                    .foregroundColor(.primary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color(.systemBackground).opacity(0.8))
+                    .cornerRadius(4)
+                    .padding(.trailing, 8)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+
             AyudaDetalleView(helpDetailsViewModel:helpDetailsViewModel, showDetailsFull:$showDetailsFull)
                 .offset(x: 0, y: helpDetailsViewModel.showDetails ? (UIScreen.main.bounds.size.height*0.52) : 1000)
                 .offset(y:bottomState.height)

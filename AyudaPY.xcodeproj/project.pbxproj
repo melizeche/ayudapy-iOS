@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		0931605630CFD56700671F17 /* DonationCenterGeoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0931605530CFD56700671F17 /* DonationCenterGeoModel.swift */; };
 		0931605830CFD56700671F17 /* DonationCenterDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0931605730CFD56700671F17 /* DonationCenterDetailView.swift */; };
-		263469E4A57DBC1FFA46A6D0 /* Pods_AyudaPY.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7AB71AAA38E53D1CCF7A1733 /* Pods_AyudaPY.framework */; };
 		570F3E27243F7E920058AFDE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F3E26243F7E920058AFDE /* AppDelegate.swift */; };
 		570F3E29243F7E920058AFDE /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F3E28243F7E920058AFDE /* SceneDelegate.swift */; };
 		570F3E2B243F7E920058AFDE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F3E2A243F7E920058AFDE /* ContentView.swift */; };
@@ -63,7 +62,6 @@
 		573174C0244A71FB00464940 /* iTunesArtwork@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "iTunesArtwork@2x.png"; sourceTree = "<group>"; };
 		573174C1244A71FB00464940 /* iTunesArtwork@1x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "iTunesArtwork@1x.png"; sourceTree = "<group>"; };
 		573174C2244A71FC00464940 /* iTunesArtwork@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "iTunesArtwork@3x.png"; sourceTree = "<group>"; };
-		57CAF053244A01F1001478E3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		57CAF055244A03DA001478E3 /* DefaultFontModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultFontModifier.swift; sourceTree = "<group>"; };
 		57DFEB6B2445466200BE44C9 /* HelpRequestGeoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpRequestGeoModel.swift; sourceTree = "<group>"; };
 		57DFEB6D244595EC00BE44C9 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
@@ -83,9 +81,6 @@
 		57F848DB2443898D00A1230D /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
 		57F848DD2443931E00A1230D /* AyudenmeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyudenmeView.swift; sourceTree = "<group>"; };
 		57F848DF24439CEE00A1230D /* AyudenmeFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyudenmeFormView.swift; sourceTree = "<group>"; };
-		7AB71AAA38E53D1CCF7A1733 /* Pods_AyudaPY.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AyudaPY.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		890931B6C77A017B9B260A9F /* Pods-AyudaPY.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AyudaPY.release.xcconfig"; path = "Target Support Files/Pods-AyudaPY/Pods-AyudaPY.release.xcconfig"; sourceTree = "<group>"; };
-		8FFF18B9E3C106100785831A /* Pods-AyudaPY.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AyudaPY.debug.xcconfig"; path = "Target Support Files/Pods-AyudaPY/Pods-AyudaPY.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,28 +88,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				263469E4A57DBC1FFA46A6D0 /* Pods_AyudaPY.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		3370EC9FD98493ACB1AFA9E6 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				7AB71AAA38E53D1CCF7A1733 /* Pods_AyudaPY.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		570F3E1A243F7E920058AFDE = {
 			isa = PBXGroup;
 			children = (
 				570F3E25243F7E920058AFDE /* AyudaPY */,
 				570F3E24243F7E920058AFDE /* Products */,
-				9CDD218948CDDFDFA9C1C3D2 /* Pods */,
-				3370EC9FD98493ACB1AFA9E6 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -136,7 +120,6 @@
 				573174C1244A71FB00464940 /* iTunesArtwork@1x.png */,
 				573174C0244A71FB00464940 /* iTunesArtwork@2x.png */,
 				573174C2244A71FC00464940 /* iTunesArtwork@3x.png */,
-				57CAF053244A01F1001478E3 /* GoogleService-Info.plist */,
 				570F3E31243F7E970058AFDE /* LaunchScreen.storyboard */,
 				57DFEBB42447B84300BE44C9 /* Utilities */,
 				57DFEBAF2447B58D00BE44C9 /* System */,
@@ -226,15 +209,6 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		9CDD218948CDDFDFA9C1C3D2 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				8FFF18B9E3C106100785831A /* Pods-AyudaPY.debug.xcconfig */,
-				890931B6C77A017B9B260A9F /* Pods-AyudaPY.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -242,12 +216,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 570F3E37243F7E970058AFDE /* Build configuration list for PBXNativeTarget "AyudaPY" */;
 			buildPhases = (
-				2FA6C91A58EAE4D36BD62948 /* [CP] Check Pods Manifest.lock */,
 				570F3E1F243F7E920058AFDE /* Sources */,
 				570F3E20243F7E920058AFDE /* Frameworks */,
 				570F3E21243F7E920058AFDE /* Resources */,
-				D99C14742595F0EF3258B32D /* [CP] Copy Pods Resources */,
-				34723C465869E3C097DBC6CB /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -307,73 +278,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		2FA6C91A58EAE4D36BD62948 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-AyudaPY-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		34723C465869E3C097DBC6CB /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		D99C14742595F0EF3258B32D /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AyudaPY/Pods-AyudaPY-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		570F3E1F243F7E920058AFDE /* Sources */ = {
@@ -549,14 +453,14 @@
 		};
 		570F3E38243F7E970058AFDE /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8FFF18B9E3C106100785831A /* Pods-AyudaPY.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = AyudaPY/AyudaPY.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"AyudaPy/Preview Content\"";
+				DEVELOPMENT_TEAM = VJ4ZMZ3FNL;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = AyudaPY/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
@@ -564,8 +468,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.roshka.ayudapy;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.ayudapy.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
@@ -575,14 +479,14 @@
 		};
 		570F3E39243F7E970058AFDE /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 890931B6C77A017B9B260A9F /* Pods-AyudaPY.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = AyudaPY/AyudaPY.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"AyudaPy/Preview Content\"";
+				DEVELOPMENT_TEAM = VJ4ZMZ3FNL;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = AyudaPY/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
@@ -590,8 +494,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.roshka.ayudapy;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.ayudapy.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;

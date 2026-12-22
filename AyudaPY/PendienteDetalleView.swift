@@ -104,8 +104,14 @@ struct PendienteDetalleView: View {
                                             .default(Text("Google Maps"),action: {
                                                 let lat = self.helpDetails.location?.coordinates?[1] ?? 0
                                                 let lon = self.helpDetails.location?.coordinates?[0] ?? 0
+                                                guard let url = URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(lat),\(lon)") else { return }
+                                                UIApplication.shared.open(url)
+                                            }),
+                                            .default(Text("OpenStreetMap"),action: {
+                                                let lat = self.helpDetails.location?.coordinates?[1] ?? 0
+                                                let lon = self.helpDetails.location?.coordinates?[0] ?? 0
                                                 
-                                                let url:NSURL = URL(string: "comgooglemaps://?saddr=&daddr=\(lat),\(lon)&directionsmode=driving")! as NSURL
+                                                guard let url = URL(string: "https://www.openstreetmap.org/directions?to=\(lat)%2C\(lon)") else { return }
                                                 UIApplication.shared.open(url as URL)
                                             }),
                                             .default(Text("Cancelar"))

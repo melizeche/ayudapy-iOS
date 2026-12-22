@@ -1,271 +1,324 @@
-//
-//  MapView.swift
-//  AyudaPY
-//
-//  Created by Victor on 4/14/20.
-//  Copyright © 2020 VCORVA. All rights reserved.
-//
-
 import SwiftUI
 import CoreData
-import CoreLocation
-import GoogleMaps
+import MapKit
 
 struct MapView: View {
     @State private var selectedDonationCenter: DonationCenter?
-    
-    @ObservedObject var helpDetailsViewModel:HelpDetailsViewModel
-    @Binding var showMenu:Bool
-    @ObservedObject var locationManager:LocationManager
-    
-    var body: some View{
-        GoogleMapView(helpDetailsViewModel:helpDetailsViewModel, showMenu: $showMenu, locationManager: locationManager, selectedDonationCenter: $selectedDonationCenter)
-            .sheet(item: $selectedDonationCenter) { center in
-                DonationCenterDetailView(center: center)
-            }
+    @ObservedObject var helpDetailsViewModel: HelpDetailsViewModel
+    @Binding var showMenu: Bool
+    @ObservedObject var locationManager: LocationManager
+
+    var body: some View {
+        OpenStreetMapView(
+            helpDetailsViewModel: helpDetailsViewModel,
+            showMenu: $showMenu,
+            locationManager: locationManager,
+            selectedDonationCenter: $selectedDonationCenter
+        )
+        .sheet(item: $selectedDonationCenter) { center in
+            DonationCenterDetailView(center: center)
+        }
     }
-    
 }
 
-struct GoogleMapView: UIViewRepresentable{
+// Use native map interactions with OpenStreetMap as the replacement basemap.
+struct OpenStreetMapView: UIViewRepresentable {
     private static let defaultCoordinate = CLLocationCoordinate2D(latitude: -25.2637, longitude: -57.5759)
 
-    @FetchRequest(fetchRequest: HelpItem.getAllHelpItems()) var helpItemsDataBase:FetchedResults<HelpItem>
-    @ObservedObject var helpDetailsViewModel:HelpDetailsViewModel
-    @State var followUser:Bool = true
-    var lm = CLLocationManager()
-    
-    @Binding var showMenu:Bool
-    @ObservedObject var locationManager:LocationManager
-    
+    @FetchRequest(fetchRequest: HelpItem.getAllHelpItems()) var helpItemsDataBase: FetchedResults<HelpItem>
+    @ObservedObject var helpDetailsViewModel: HelpDetailsViewModel
+    @Binding var showMenu: Bool
+    @ObservedObject var locationManager: LocationManager
     @Binding var selectedDonationCenter: DonationCenter?
 
-    func makeUIView(context: Context) -> GMSMapView {
-        // Start in Asunción until an authorized user location is available.
+    func makeUIView(context: Context) -> MKMapView {
+        let mapView = MKMapView()
+        mapView.delegate = context.coordinator
+        mapView.showsCompass = false
+        mapView.showsBuildings = false
+        mapView.isPitchEnabled = false
+        mapView.pointOfInterestFilter = .excludingAll
+        mapView.showsUserLocation = locationManager.userAuthorizedGeo
+        mapView.cameraZoomRange = MKMapView.CameraZoomRange(
+            minCenterCoordinateDistance: 250,
+            maxCenterCoordinateDistance: 60_000
+        )
         let coordinate = locationManager.userAuthorizedGeo
             ? locationManager.userLocation?.coordinate ?? Self.defaultCoordinate
             : Self.defaultCoordinate
-        let camera = GMSCameraPosition.camera(withLatitude: coordinate.latitude, longitude: coordinate.longitude, zoom: 12)
-        let options = GMSMapViewOptions()
-        options.camera = camera
-        let mapView = GMSMapView(options: options)
-        mapView.setMinZoom(11, maxZoom: 22)
-        mapView.isMyLocationEnabled = locationManager.userAuthorizedGeo
-        mapView.settings.myLocationButton = locationManager.userAuthorizedGeo && !showMenu
-        mapView.settings.scrollGestures = true
-        mapView.settings.zoomGestures = true
-        mapView.settings.rotateGestures = true
-        mapView.settings.tiltGestures = true
-        mapView.isIndoorEnabled = false
-        mapView.settings.compassButton = false
-        mapView.delegate = context.coordinator
+        mapView.setRegion(MKCoordinateRegion(center: coordinate, latitudinalMeters: 12_000, longitudinalMeters: 12_000), animated: false)
+        mapView.addOverlay(OpenStreetMapTileOverlay(), level: .aboveLabels)
+
+        let trackingButton = MKUserTrackingButton(mapView: mapView)
+        trackingButton.translatesAutoresizingMaskIntoConstraints = false
+        trackingButton.backgroundColor = .systemBackground
+        trackingButton.layer.cornerRadius = 8
+        mapView.addSubview(trackingButton)
+        NSLayoutConstraint.activate([
+            trackingButton.trailingAnchor.constraint(equalTo: mapView.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            trackingButton.topAnchor.constraint(equalTo: mapView.safeAreaLayoutGuide.topAnchor, constant: 60)
+        ])
+        context.coordinator.trackingButton = trackingButton
+
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(OpenStreetMapCoordinator.didTapMap))
+        tap.cancelsTouchesInView = false
+        tap.delegate = context.coordinator
+        mapView.addGestureRecognizer(tap)
         return mapView
     }
 
-    func updateUIView(_ mapView: GMSMapView, context: Self.Context) {
-        context.coordinator.parent = self
+    func updateUIView(_ mapView: MKMapView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.parent = self
         let isAuthorized = locationManager.userAuthorizedGeo
-        let permissionWasRevoked = mapView.isMyLocationEnabled && !isAuthorized
-        mapView.isMyLocationEnabled = isAuthorized
-        mapView.settings.myLocationButton = isAuthorized && !showMenu
-
-        // Recenter only on permission loss so browsing without permission stays usable.
+        let permissionWasRevoked = mapView.showsUserLocation && !isAuthorized
+        mapView.showsUserLocation = isAuthorized
+        coordinator.trackingButton?.isHidden = !isAuthorized || showMenu
         if permissionWasRevoked {
-            mapView.animate(toLocation: Self.defaultCoordinate)
-        }
-        
-        if locationManager.userAuthorizedGeo
-        {
-            if followUser
-            {
-                if let myLocation = locationManager.userLocation
-                {
-                    mapView.animate(toLocation: myLocation.coordinate)
-                }
+            mapView.setUserTrackingMode(.none, animated: false)
+            mapView.setCenter(Self.defaultCoordinate, animated: true)
+        } else if isAuthorized, coordinator.followUser, let location = locationManager.userLocation {
+            if coordinator.lastUserLocation?.distance(from: location) ?? .greatestFiniteMagnitude > 1 {
+                coordinator.lastUserLocation = location
+                mapView.setCenter(location.coordinate, animated: true)
             }
         }
-        
+        coordinator.refreshHelpIcons(on: mapView)
     }
-    
-    func makeCoordinator() -> GMapsCoordinator {
-        Coordinator(self)
+
+    func makeCoordinator() -> OpenStreetMapCoordinator {
+        OpenStreetMapCoordinator(self)
+    }
+
+    static func dismantleUIView(_ mapView: MKMapView, coordinator: OpenStreetMapCoordinator) {
+        coordinator.cancelRequests()
+        mapView.delegate = nil
     }
 }
 
-class GMapsCoordinator: NSObject, GMSMapViewDelegate {
-    var parent: GoogleMapView
-    var isMakingCall: Bool = false
-    var selectedMarkerID: UInt = 0
-    private var helpMarkers: [GMSMarker] = []
-    private var donationMarkers: [GMSMarker] = []
-    private var donationTask: Task<Void, Never>?
-
-    // The gift silhouette and purple background distinguish centers from help pins.
-    private lazy var donationIcon: UIImage = {
-        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { _ in
-            UIColor.systemPurple.setFill()
-            UIBezierPath(ovalIn: CGRect(x: 1, y: 1, width: 38, height: 38)).fill()
-            UIColor.white.setStroke()
-            let border = UIBezierPath(ovalIn: CGRect(x: 1, y: 1, width: 38, height: 38))
-            border.lineWidth = 2
-            border.stroke()
-            let symbol = UIImage(systemName: "gift.fill")?
-                .withTintColor(.white, renderingMode: .alwaysOriginal)
-            symbol?.draw(in: CGRect(x: 9, y: 9, width: 22, height: 22))
-        }
+final class OpenStreetMapTileOverlay: MKTileOverlay {
+    private let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = URLCache(memoryCapacity: 32 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024, diskPath: "OpenStreetMapTiles")
+        configuration.requestCachePolicy = .useProtocolCachePolicy
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        configuration.httpAdditionalHeaders = ["User-Agent": "AyudaPY/\(version) (+https://ayudapy.org)"]
+        return URLSession(configuration: configuration)
     }()
+
+    init() {
+        super.init(urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+        canReplaceMapContent = true
+        minimumZ = 0
+        maximumZ = 19
+    }
+
+    override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {
+        session.dataTask(with: url(forTilePath: path)) { data, response, error in
+            if let error = error {
+                result(nil, error)
+            } else if let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode), let data = data {
+                result(data, nil)
+            } else {
+                result(nil, URLError(.badServerResponse))
+            }
+        }.resume()
+    }
+
+    deinit {
+        session.invalidateAndCancel()
+    }
+}
+
+final class HelpMapAnnotation: MKPointAnnotation {
+    let item: HelpRequestGeoModel.Features
+
+    init(item: HelpRequestGeoModel.Features, coordinate: CLLocationCoordinate2D) {
+        self.item = item
+        super.init()
+        self.coordinate = coordinate
+        title = "¡Hola! Soy \(item.name())"
+    }
+}
+
+final class DonationMapAnnotation: MKPointAnnotation {
+    let center: DonationCenter
+
+    init(center: DonationCenter, coordinate: CLLocationCoordinate2D) {
+        self.center = center
+        super.init()
+        self.coordinate = coordinate
+        title = center.properties.name
+        subtitle = String(localized: "Centro de donaciones")
+    }
+}
+
+final class OpenStreetMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
+    var parent: OpenStreetMapView
+    var followUser = true
+    var lastUserLocation: CLLocation?
+    weak var trackingButton: MKUserTrackingButton?
+    private var helpMarkers: [HelpMapAnnotation] = []
+    private var donationMarkers: [DonationMapAnnotation] = []
+    private var donationTask: Task<Void, Never>?
+    private var viewportID = UUID()
+    private var selectedMarkerID: UInt?
+    private var restoringSelection = false
+
+    init(_ parent: OpenStreetMapView) {
+        self.parent = parent
+    }
+
+    func cancelRequests() {
+        donationTask?.cancel()
+        viewportID = UUID()
+    }
 
     deinit {
         donationTask?.cancel()
     }
-    init(_ parent: GoogleMapView) {
-        self.parent = parent
+
+    func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        if let tileOverlay = overlay as? MKTileOverlay {
+            return MKTileOverlayRenderer(tileOverlay: tileOverlay)
+        }
+        return MKOverlayRenderer(overlay: overlay)
     }
-    
-    func mapView(_ mapView: GMSMapView, didTap marker: GMSMarker) -> Bool {
-        if let center = marker.userData as? DonationCenter {
-            parent.followUser = false
+
+    func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+        if let marker = annotation as? HelpMapAnnotation {
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: "help") ?? MKAnnotationView(annotation: marker, reuseIdentifier: "help")
+            view.annotation = marker
+            view.canShowCallout = true
+            configureHelpView(view, marker: marker)
+            return view
+        }
+        if let marker = annotation as? DonationMapAnnotation {
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: "donation") as? MKMarkerAnnotationView
+                ?? MKMarkerAnnotationView(annotation: marker, reuseIdentifier: "donation")
+            view.annotation = marker
+            view.markerTintColor = .systemPurple
+            view.glyphImage = UIImage(systemName: "gift.fill")
+            view.displayPriority = .required
+            return view
+        }
+        return nil
+    }
+
+    private func configureHelpView(_ view: MKAnnotationView, marker: HelpMapAnnotation) {
+        let savedItem = parent.helpItemsDataBase.first { $0.idPedido == "\(marker.item.properties?.pk ?? 0)" }
+        let imageName = savedItem?.isAttended == true ? "pinCheckedGMAPS"
+            : savedItem?.isPendingList == true ? "pinFavGMAPS" : "pinGMAPS"
+        view.image = UIImage(named: imageName)
+        view.centerOffset = CGPoint(x: 0, y: -(view.image?.size.height ?? 0) / 2)
+    }
+
+    func refreshHelpIcons(on mapView: MKMapView) {
+        for marker in helpMarkers {
+            if let view = mapView.view(for: marker) {
+                configureHelpView(view, marker: marker)
+            }
+        }
+    }
+
+    func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+        guard !restoringSelection else { return }
+        if let marker = view.annotation as? DonationMapAnnotation {
+            followUser = false
+            mapView.setUserTrackingMode(.none, animated: false)
             parent.showMenu = false
             parent.helpDetailsViewModel.clear()
-            selectedMarkerID = 0
-            parent.selectedDonationCenter = center
-            return true
-        }
-        guard let helpItem = marker.userData as? HelpRequestGeoModel.Features else { return false }
-        guard let helpID = helpItem.properties?.pk else { return false }
-        self.parent.followUser = false
-        self.parent.showMenu = false
-        self.parent.helpDetailsViewModel.get(helpID: helpID)
-        selectedMarkerID = helpID
-        CATransaction.begin()
-        CATransaction.setValue(1.0, forKey: kCATransactionAnimationDuration)
-        mapView.animate(toLocation: marker.position)
-        mapView.animate(toZoom: 17)
-        CATransaction.commit()
-        
-        return false
-    }
-    
-    func mapView(_ mapView: GMSMapView, willMove gesture: Bool) {
-        if(gesture){
-            self.selectedMarkerID = 0
-            self.parent.followUser = false
-            self.parent.showMenu = false
-            self.parent.helpDetailsViewModel.clear()
+            selectedMarkerID = nil
+            parent.selectedDonationCenter = marker.center
+            mapView.deselectAnnotation(marker, animated: false)
+        } else if let marker = view.annotation as? HelpMapAnnotation, let helpID = marker.item.properties?.pk {
+            followUser = false
+            mapView.setUserTrackingMode(.none, animated: false)
+            parent.showMenu = false
+            selectedMarkerID = helpID
+            parent.helpDetailsViewModel.get(helpID: helpID)
+            mapView.setRegion(MKCoordinateRegion(center: marker.coordinate, latitudinalMeters: 500, longitudinalMeters: 500), animated: true)
         }
     }
-    
-    func mapView(_ mapView: GMSMapView, didTapAt coordinate: CLLocationCoordinate2D) {
-        
-        self.parent.helpDetailsViewModel.clear()
-           
-    }
-    
-    func mapView(_ mapView: GMSMapView, didChange position: GMSCameraPosition) {
-        
-    }
-    
-    func mapView(_ mapView: GMSMapView, idleAt position: GMSCameraPosition) {
-        loadDonationCenters(on: mapView)
+
+    func mapView(_ mapView: MKMapView, didChange mode: MKUserTrackingMode, animated: Bool) {
+        followUser = mode != .none
     }
 
-    private func loadDonationCenters(on mapView: GMSMapView) {
-        let region = mapView.projection.visibleRegion()
-        let bounds = GMSCoordinateBounds(region: region)
-        let boundaryBox = "\(bounds.southWest.longitude),\(bounds.southWest.latitude),\(bounds.northEast.longitude),\(bounds.northEast.latitude)"
+    func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+        // Ignore programmatic recentering; only browsing gestures dismiss details.
+        let isGesture = mapView.subviews.contains { subview in
+            (subview.gestureRecognizers ?? []).contains { $0.state == .began || $0.state == .changed }
+        }
+        if isGesture {
+            followUser = false
+            selectedMarkerID = nil
+            parent.showMenu = false
+            parent.helpDetailsViewModel.clear()
+        }
+    }
 
-        // A newer viewport supersedes the previous request.
+    @objc func didTapMap() {
+        selectedMarkerID = nil
+        parent.helpDetailsViewModel.clear()
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var view = touch.view
+        while let current = view {
+            if current is MKAnnotationView || current is UIControl { return false }
+            view = current.superview
+        }
+        return true
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        let rect = mapView.visibleMapRect
+        let southWest = MKMapPoint(x: rect.minX, y: rect.maxY).coordinate
+        let northEast = MKMapPoint(x: rect.maxX, y: rect.minY).coordinate
+        let boundaryBox = "\(southWest.longitude),\(southWest.latitude),\(northEast.longitude),\(northEast.latitude)"
+        let requestID = UUID()
+        viewportID = requestID
+
+        Api().getHelpRequestGeo(withBoundaryBox: boundaryBox) { [weak self, weak mapView] result in
+            guard let self = self, let mapView = mapView, self.viewportID == requestID,
+                  let features = result.features else { return }
+            self.restoringSelection = true
+            mapView.removeAnnotations(self.helpMarkers)
+            self.helpMarkers = features.compactMap { item in
+                guard let coordinates = item.geometry?.coordinates, coordinates.count >= 2 else { return nil }
+                let coordinate = CLLocationCoordinate2D(latitude: coordinates[1], longitude: coordinates[0])
+                guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
+                return HelpMapAnnotation(item: item, coordinate: coordinate)
+            }
+            mapView.addAnnotations(self.helpMarkers)
+            if let selectedID = self.selectedMarkerID,
+               let selected = self.helpMarkers.first(where: { $0.item.properties?.pk == selectedID }) {
+                mapView.selectAnnotation(selected, animated: false)
+            }
+            self.restoringSelection = false
+        }
+
         donationTask?.cancel()
         donationTask = Task { @MainActor [weak self, weak mapView] in
             do {
                 let centers = try await Api().getDonationCentersGeo(withBoundaryBox: boundaryBox)
                 try Task.checkCancellation()
-                guard let self = self, let mapView = mapView else { return }
-                self.donationMarkers.forEach { $0.map = nil }
+                guard let self = self, let mapView = mapView, self.viewportID == requestID else { return }
+                mapView.removeAnnotations(self.donationMarkers)
                 self.donationMarkers = centers.compactMap { center in
                     guard center.properties.active != false, let coordinate = center.coordinate else { return nil }
-                    let marker = GMSMarker(position: coordinate)
-                    marker.icon = self.donationIcon
-                    marker.groundAnchor = CGPoint(x: 0.5, y: 0.5)
-                    marker.title = center.properties.name
-                    marker.snippet = String(localized: "Centro de donaciones")
-                    marker.userData = center
-                    marker.zIndex = 1
-                    marker.map = mapView
-                    return marker
+                    return DonationMapAnnotation(center: center, coordinate: coordinate)
                 }
+                mapView.addAnnotations(self.donationMarkers)
             } catch {
                 guard !Task.isCancelled else { return }
-                // Keep existing centers visible on a transient network failure.
                 print("Could not load donation centers: \(error)")
             }
         }
-    }
-    
-    func mapViewDidFinishTileRendering(_ mapView: GMSMapView) {
-        let reducedSquareScreenSizeAmount = (mapView.layer.frame.width-(mapView.layer.frame.width*0.8))/2
-        let centerY = mapView.layer.frame.height / 2
-        
-        let startY = centerY - ((mapView.layer.frame.width+reducedSquareScreenSizeAmount)/2)
-        let endY = centerY + ((mapView.layer.frame.width+reducedSquareScreenSizeAmount)/2)
-        
-        //  Limitamos el area... hacemos que sea cuadrado y con márgenes horizontales
-        let northEast = mapView.projection.coordinate(for: CGPoint(x: mapView.layer.frame.width - reducedSquareScreenSizeAmount, y: startY))
-        let southWest = mapView.projection.coordinate(for: CGPoint(x: reducedSquareScreenSizeAmount, y: endY))
-        
-        let rect = GMSMutablePath()
-        rect.add(CLLocationCoordinate2D(latitude: northEast.latitude, longitude: northEast.longitude))
-        rect.add(CLLocationCoordinate2D(latitude: northEast.latitude, longitude: southWest.longitude))
-        rect.add(CLLocationCoordinate2D(latitude: southWest.latitude, longitude: southWest.longitude))
-        rect.add(CLLocationCoordinate2D(latitude: southWest.latitude, longitude: northEast.longitude))
-        
-        #if DEBUG
-        let polygon = GMSPolygon(path: rect)
-        polygon.fillColor = UIColor(red: 208/255, green: 2/255, blue: 27/255, alpha: 0.1)
-        polygon.strokeWidth = 0
-        //polygon.map = mapView
-        #endif
-        
-        if self.isMakingCall
-        {
-            return
-        }
-        
-        self.isMakingCall = true
-        
-        Api().getHelpRequestGeo(withBoundaryBox:  "\(northEast.longitude),\(northEast.latitude),\(southWest.longitude),\(southWest.latitude)"){ (result) in
-            self.isMakingCall = false
-            self.helpMarkers.forEach { $0.map = nil }
-            self.helpMarkers.removeAll()
-            
-            result.features!.forEach{ item in
-                
-                guard let lat = item.geometry?.coordinates?[1] else { return }
-                guard let lon = item.geometry?.coordinates?[0] else { return }
-                
-                let position = CLLocationCoordinate2D(latitude: lat, longitude: lon)
-                let marker = GMSMarker(position: position)
-                
-                marker.icon = UIImage(named: self.checkIconType(id: "\(item.properties?.pk ?? UInt(0))"))
-                marker.title = "¡Hola! Soy \(item.name())"
-                marker.userData = item
-                marker.map = mapView
-                self.helpMarkers.append(marker)
-                if(self.selectedMarkerID == item.properties?.pk)
-                {
-                    marker.map?.selectedMarker = marker
-                }
-            }
-           
-        }
-    }
-    
-    func checkIconType(id:String) -> String
-    {
-        let find = parent.helpItemsDataBase.filter({$0.idPedido == id})
-        guard let item = find.first else { return "pinGMAPS" }
-        if item.isAttended { return "pinCheckedGMAPS" }
-        if item.isPendingList { return "pinFavGMAPS" }
-        return "pinGMAPS"
     }
 }
