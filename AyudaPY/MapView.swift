@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import CoreData
 import CoreLocation
 import GoogleMaps
 
@@ -45,7 +46,9 @@ struct GoogleMapView: UIViewRepresentable{
             ? locationManager.userLocation?.coordinate ?? Self.defaultCoordinate
             : Self.defaultCoordinate
         let camera = GMSCameraPosition.camera(withLatitude: coordinate.latitude, longitude: coordinate.longitude, zoom: 12)
-        let mapView = GMSMapView.map(withFrame: CGRect.zero, camera: camera)
+        let options = GMSMapViewOptions()
+        options.camera = camera
+        let mapView = GMSMapView(options: options)
         mapView.setMinZoom(11, maxZoom: 22)
         mapView.isMyLocationEnabled = locationManager.userAuthorizedGeo
         mapView.settings.myLocationButton = locationManager.userAuthorizedGeo && !showMenu

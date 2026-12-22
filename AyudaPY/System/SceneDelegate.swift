@@ -24,7 +24,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .environment(\.managedObjectContext, managedObjectContext)
                 .environmentObject(appStore)
             
-            window.rootViewController = UIHostingController(rootView: contentView)
+            let hostingController = UIHostingController(rootView: AnyView(contentView))
+            hostingController.rootView = AnyView(
+                contentView.environment(\.viewController, hostingController)
+            )
+            window.rootViewController = hostingController
             self.window = window
             window.makeKeyAndVisible()
         }

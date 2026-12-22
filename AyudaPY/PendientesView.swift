@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import CoreData
 import UIKit
 struct PendientesView: View {
     @Environment(\.managedObjectContext) var managedObjectContext

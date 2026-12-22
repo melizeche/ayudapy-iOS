@@ -54,7 +54,7 @@ struct ContentView: View {
                     .opacity(showMenu ? 0 : 1)
                     .blur(radius: showMenu ? 10:0)
                     .scaleEffect(x: showMenu ? 0:1, y: showMenu ? 1:1, anchor: .center)
-                    .animation(Animation.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0).delay(showMenu ? 0:0.2))
+                    .animation(Animation.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0).delay(showMenu ? 0:0.2), value: showMenu)
                     .onTapGesture {
                         self.showMenu = true
                 }
@@ -69,7 +69,9 @@ struct ContentView: View {
             AyudaDetalleView(helpDetailsViewModel:helpDetailsViewModel, showDetailsFull:$showDetailsFull)
                 .offset(x: 0, y: helpDetailsViewModel.showDetails ? (UIScreen.main.bounds.size.height*0.52) : 1000)
                 .offset(y:bottomState.height)
-                .animation(.timingCurve(0.2, 0.80, 0.2, 1, duration: 0.4))
+                .animation(.timingCurve(0.2, 0.80, 0.2, 1, duration: 0.4), value: helpDetailsViewModel.showDetails)
+                .animation(.timingCurve(0.2, 0.80, 0.2, 1, duration: 0.4), value: bottomState)
+                .animation(.timingCurve(0.2, 0.80, 0.2, 1, duration: 0.4), value: showDetailsFull)
                 .gesture(
                     DragGesture().onChanged{ value in
                         self.bottomState = value.translation

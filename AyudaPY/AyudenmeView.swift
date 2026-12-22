@@ -84,14 +84,14 @@ struct AyudenmeView: View {
                 .blur(radius: startForm ? 15:0)
                 .opacity(startForm ? 0.5:1)
                 .zIndex(startForm ? 0:1)
-                .animation(.easeOut(duration: 0.8))
+                .animation(.easeOut(duration: 0.8), value: startForm)
                 .padding(32)
             }else{
                 AyudenmeFormView(defaultAddress:userGeoInfo.defaultAddress)
                     .background(Color.white.opacity(1))
                     .opacity(startForm ? 1:0)
                     .zIndex(startForm ? 1:0)
-                    .animation(.easeOut(duration: 0.8))
+                    .animation(.easeOut(duration: 0.8), value: startForm)
             }
             
         }

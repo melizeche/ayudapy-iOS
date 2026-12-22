@@ -11,7 +11,7 @@ import SwiftUI
 class HelpDetailsViewModel: ObservableObject {
     @Published var details:HelpRequestModel = HelpRequestModel()
     @Published private(set) var showDetails:Bool = false
-    @State var show:Bool = false
+    var show:Bool = false
     @Published var pic:UIImage?
 }
 

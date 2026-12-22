@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import CoreData
 
 struct MenuView: View {
     @Environment(\.managedObjectContext) var managedObjectContext
@@ -97,11 +98,11 @@ struct MenuView: View {
             }
             .frame(width:100)
             .opacity(showMenu ? 1 : 0)
-            .animation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0))
+            .animation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0), value: showMenu)
                 
             .offset(y:-12)
         )
-            .animation(.spring(response: 0.5, dampingFraction: showMenu ? 0.4:0.9, blendDuration: 0))
+            .animation(.spring(response: 0.5, dampingFraction: showMenu ? 0.4:0.9, blendDuration: 0), value: showMenu)
         
     }
 }
