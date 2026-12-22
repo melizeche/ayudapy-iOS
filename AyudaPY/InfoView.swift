@@ -66,7 +66,7 @@ struct InfoView: View {
                     .font(.system(size: 12, weight: .regular))
                     .foregroundColor(Color("light"))
                 Button(action: {
-                    UIApplication.shared.open(URL(string: "https://github.com/pescode/AyudaPY-iOS")!)
+                    UIApplication.shared.open(URL(string: "https://github.com/melizeche/ayudapy-iOS")!)
                 }){
                     Text("Revisá el código en GitHub")
                         .font(.system(size: 12, weight: .regular))
