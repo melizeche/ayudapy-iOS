@@ -44,7 +44,7 @@ struct AyudenmeFormView: View {
                 .offset(x: 0, y: (currentForm == 0 ? 0 : -400))
                 .opacity(currentForm == 0 ? 1 : 0)
                 .blur(radius: currentForm == 0 ? 0 : 15)
-                .animation(.easeOut(duration: 0.8))
+                .animation(.easeOut(duration: 0.8), value: currentForm)
             
             FormInputView(currentForm:$currentForm, field: $helpInfo.message,
                           formTitle: "Descripción del pedido",
@@ -54,7 +54,7 @@ struct AyudenmeFormView: View {
                 .offset(x: 0, y: (currentForm == 1 ? 0 : (currentForm > 1 ? -400 : 1000)))
                 .opacity(currentForm == 1 ? 1 : 0)
                 .blur(radius: currentForm == 1 ? 0 : 15)
-                .animation(.easeOut(duration: 0.8))
+                .animation(.easeOut(duration: 0.8), value: currentForm)
             
             FormInputView(currentForm:$currentForm, field: $helpInfo.name,
                       formTitle: "Nombre y Apellido",
@@ -64,7 +64,7 @@ struct AyudenmeFormView: View {
             .offset(x: 0, y: (currentForm == 2 ? 0 : (currentForm > 2 ? -400 : 1000)))
             .opacity(currentForm == 2 ? 1 : 0)
             .blur(radius: currentForm == 2 ? 0 : 15)
-            .animation(.easeOut(duration: 0.8))
+            .animation(.easeOut(duration: 0.8), value: currentForm)
             
             FormInputView(currentForm:$currentForm, field: $helpInfo.phone,
                       formTitle: "Télefono de contacto",
@@ -74,7 +74,7 @@ struct AyudenmeFormView: View {
             .offset(x: 0, y: (currentForm == 3 ? 0 : (currentForm > 3 ? -400 : 1000)))
             .opacity(currentForm == 3 ? 1 : 0)
             .blur(radius: currentForm == 3 ? 0 : 15)
-            .animation(.easeOut(duration: 0.8))
+            .animation(.easeOut(duration: 0.8), value: currentForm)
             
             FormInputView(currentForm:$currentForm, field: $helpInfo.address,
                       formTitle: "Dirección",
@@ -84,7 +84,7 @@ struct AyudenmeFormView: View {
             .offset(x: 0, y: (currentForm == 4 ? 0 : (currentForm > 4 ? -400 : 1000)))
             .opacity(currentForm == 4 ? 1 : 0)
             .blur(radius: currentForm == 4 ? 0 : 15)
-            .animation(.easeOut(duration: 0.8))
+            .animation(.easeOut(duration: 0.8), value: currentForm)
                 
             HStack {
                 VStack(alignment: .leading) {
@@ -202,7 +202,7 @@ struct AyudenmeFormView: View {
             .offset(x: 0, y: (currentForm == 5 ? 0 : (currentForm > 5 ? -400 : 1000)))
             .opacity(currentForm == 5 ? 1 : 0)
             .blur(radius: currentForm == 5 ? 0 : 15)
-            .animation(.easeOut(duration: 0.8))
+            .animation(.easeOut(duration: 0.8), value: currentForm)
             
             if(currentForm == 6)
             {
@@ -228,7 +228,7 @@ struct AyudenmeFormView: View {
                 .offset(x: 0, y: 0)
                 .opacity(currentForm == 6 ? 1 : 0)
                 .blur(radius: currentForm == 6 ? 0 : 15)
-                .animation(.easeOut(duration: 0.8))
+                .animation(.easeOut(duration: 0.8), value: currentForm)
             }
             
             HStack {
